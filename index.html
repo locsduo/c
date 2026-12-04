@@ -110,7 +110,7 @@
     try {
       var o = actx.createOscillator(), g = actx.createGain();
       o.type = 'sawtooth'; o.frequency.value = 52;
-      g.gain.value = 0.02; o.connect(g); g.connect(actx.destination);
+      g.gain.value = 0.045; o.connect(g); g.connect(actx.destination);
       o.start(); drone = o;
     } catch (e) {}
   }
@@ -126,7 +126,7 @@
     d.innerHTML = '<span class="k">' + k + '</span><span class="v">' + (v == null ? '' : v) + '</span>';
     log.appendChild(d);
     window.scrollTo(0, document.body.scrollHeight);
-    tom(warn ? 300 : 1500, warn ? 0.14 : 0.035, warn ? 0.06 : 0.025, warn ? 'sawtooth' : 'square');
+    tom(warn ? 300 : 1500, warn ? 0.14 : 0.035, warn ? 0.12 : 0.06, warn ? 'sawtooth' : 'square');
   }
 
   function sistema() {
@@ -193,7 +193,7 @@
           src.connect(hp); hp.connect(g); g.connect(actx.destination); src.start(t);
         };
         var t0 = actx.currentTime;
-        mk(t0, 0.5, 1400); mk(t0 + 0.07, 0.35, 1100);
+        mk(t0, 0.85, 1400); mk(t0 + 0.07, 0.6, 1100);
       }
     } catch (e) {}
     return new Promise(function (r) {
@@ -232,7 +232,7 @@
         r('Veio de', origem());
       document.getElementById('fim').style.display = 'flex';
       pararDrone();
-      tom(880, 0.15, 0.08, 'square'); setTimeout(function () { tom(590, 0.34, 0.08, 'square'); }, 170);
+      tom(880, 0.15, 0.22, 'square'); setTimeout(function () { tom(590, 0.34, 0.22, 'square'); }, 170);
     });
   }
 </script>
