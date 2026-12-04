@@ -91,6 +91,30 @@
   contar('abriu');
   var jaTocou = false;
   addEventListener('pointerdown', function () { if (jaTocou) return; jaTocou = true; contar('tocou'); });
+
+  function tom(freq, dur, vol, tipo) {
+    if (!actx) return;
+    try {
+      var o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+      o.type = tipo || 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t); o.stop(t + dur + 0.03);
+    } catch (e) {}
+  }
+  var drone = null;
+  function ligarDrone() {
+    if (!actx || drone) return;
+    try {
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sawtooth'; o.frequency.value = 52;
+      g.gain.value = 0.02; o.connect(g); g.connect(actx.destination);
+      o.start(); drone = o;
+    } catch (e) {}
+  }
+  function pararDrone() { if (drone) { try { drone.stop(); } catch (e) {} drone = null; } }
   function fecharPagina() { document.documentElement.innerHTML = ''; document.documentElement.style.background = '#000'; try { window.open('', '_self'); window.close(); } catch (e) {} }
 
   function wait(ms) { return new Promise(function (r) { setTimeout(r, Math.round(ms * vel)); }); }
@@ -102,6 +126,7 @@
     d.innerHTML = '<span class="k">' + k + '</span><span class="v">' + (v == null ? '' : v) + '</span>';
     log.appendChild(d);
     window.scrollTo(0, document.body.scrollHeight);
+    tom(warn ? 300 : 1500, warn ? 0.14 : 0.035, warn ? 0.06 : 0.025, warn ? 'sawtooth' : 'square');
   }
 
   function sistema() {
@@ -188,7 +213,7 @@
   Promise.resolve()
     .then(function () { document.getElementById('intro').style.display = 'flex'; return wait(750); })
     .then(function () { return flash(); })
-    .then(function () { document.getElementById('intro').style.display = 'none'; return wait(350); })
+    .then(function () { document.getElementById('intro').style.display = 'none'; ligarDrone(); return wait(350); })
     .then(function () { linha('> ', 'iniciando leitura do acesso'); return wait(650); })
     .then(function () { linha('aparelho', aparelho() + ', ' + sistema()); return wait(600); })
     .then(function () { linha('idioma', (navigator.language || '') + '  ·  tela ' + screen.width + 'x' + screen.height); return wait(600); })
@@ -206,6 +231,8 @@
         r('IP', ip || '—') +
         r('Veio de', origem());
       document.getElementById('fim').style.display = 'flex';
+      pararDrone();
+      tom(880, 0.15, 0.08, 'square'); setTimeout(function () { tom(590, 0.34, 0.08, 'square'); }, 170);
     });
   }
 </script>
