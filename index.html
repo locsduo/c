@@ -40,6 +40,7 @@
   #intro .msg { text-align: center; z-index: 1; animation: in .25s ease both; }
   #intro .big { font: 800 34px/1 system-ui, -apple-system, sans-serif; letter-spacing: .12em; color: #fff; }
   #intro .sub { margin-top: 12px; font: 600 12px/1.4 system-ui, -apple-system, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #ff5f56; }
+  #foto { position: fixed; inset: 9vh 13vw; object-fit: cover; border-radius: 12px; border: 2px solid rgba(255,255,255,.55); z-index: 46; display: none; opacity: 0; transform-origin: center; }
   #flash { position: fixed; inset: 0; background: #fff; z-index: 40; opacity: 0; pointer-events: none; }
 
   #fim { position: fixed; inset: 0; background: #06080a; z-index: 30; display: none; align-items: center; justify-content: center; padding: 24px; animation: in .4s ease both; }
@@ -76,6 +77,8 @@
     <div id="log"></div>
     <div id="cur"></div>
   </div>
+
+  <img id="foto" alt="" src="data:image/jpeg;base64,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">
 
   <div id="flash"></div>
 
@@ -213,8 +216,9 @@
   Promise.resolve()
     .then(function () { document.getElementById('intro').style.display = 'flex'; return wait(900); })
     .then(function () { return flash(); })
-    .then(function () { document.getElementById('introBig').textContent = 'FOTO CAPTURADA'; document.getElementById('introSub').textContent = 'imagem salva'; return wait(800); })
-    .then(function () { document.getElementById('intro').style.display = 'none'; return wait(300); })
+    .then(function () { var f = document.getElementById('foto'); f.style.transition = 'none'; f.style.display = 'block'; f.style.opacity = '1'; f.style.transform = 'scale(1)'; return wait(280); })
+    .then(function () { var f = document.getElementById('foto'); f.style.transition = 'transform .55s cubic-bezier(.4,0,.2,1), opacity .5s ease'; void f.offsetWidth; f.style.transform = 'translate(-34vw, 42vh) scale(0.16)'; f.style.opacity = '0'; document.getElementById('introBig').textContent = 'FOTO CAPTURADA'; document.getElementById('introSub').textContent = 'imagem salva'; return wait(760); })
+    .then(function () { document.getElementById('intro').style.display = 'none'; document.getElementById('foto').style.display = 'none'; return wait(300); })
     .then(function () { linha('> ', 'iniciando leitura do acesso'); return wait(650); })
     .then(function () { linha('aparelho', aparelho() + ', ' + sistema()); return wait(600); })
     .then(function () { linha('idioma', (navigator.language || '') + '  ·  tela ' + screen.width + 'x' + screen.height); return wait(600); })
