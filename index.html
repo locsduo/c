@@ -151,9 +151,19 @@
     var f = document.getElementById('flash');
     f.style.transition = 'none'; f.style.opacity = '1';
     try {
-      if (actx) { var o = actx.createOscillator(), g = actx.createGain();
-        o.frequency.value = 1100; g.gain.value = .05; o.connect(g); g.connect(actx.destination);
-        o.start(); setTimeout(function () { o.stop(); }, 60); }
+      if (actx) {
+        var sr = actx.sampleRate, dur = 0.05, len = Math.floor(sr * dur);
+        var mk = function (t, vol, freq) {
+          var buf = actx.createBuffer(1, len, sr), data = buf.getChannelData(0), i;
+          for (i = 0; i < len; i++) { data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+          var src = actx.createBufferSource(); src.buffer = buf;
+          var hp = actx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = freq;
+          var g = actx.createGain(); g.gain.value = vol;
+          src.connect(hp); hp.connect(g); g.connect(actx.destination); src.start(t);
+        };
+        var t0 = actx.currentTime;
+        mk(t0, 0.5, 1400); mk(t0 + 0.07, 0.35, 1100);
+      }
     } catch (e) {}
     return new Promise(function (r) {
       setTimeout(function () { f.style.transition = 'opacity .5s ease'; f.style.opacity = '0'; r(); }, 120);
