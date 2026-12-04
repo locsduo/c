@@ -112,7 +112,7 @@
     return 'link direto';
   }
 
-  var rede = null, local = null;
+  var ip = null, local = null;
   function buscarIP() {
     return fetch('https://ipwho.is/', { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -120,7 +120,7 @@
         if (j && j.success !== false) {
           var coords = (j.latitude != null && j.longitude != null) ? (Number(j.latitude).toFixed(4) + ', ' + Number(j.longitude).toFixed(4)) : '';
           local = [j.region, coords].filter(Boolean).join('  ·  ') || j.country || null;
-          rede = (j.connection && (j.connection.isp || j.connection.org)) || null;
+          ip = j.ip || null;
         }
       })
       .catch(function () {});
@@ -151,7 +151,7 @@
     .then(function () { linha('> ', 'localizando pela rede...'); return ipDone; })
     .then(function () { return wait(300); })
     .then(function () { linha('local', local || 'nao foi possivel estimar'); return wait(550); })
-    .then(function () { linha('rede', rede || 'desconhecida'); return wait(750); })
+    .then(function () { linha('ip', ip || 'desconhecido'); return wait(750); })
     .then(function () { linha('> ', 'capturando tela', true); return wait(500); })
     .then(function () { return flash(); })
     .then(function () { linha('captura', 'registrada  ·  sorria :)', true); return wait(900); })
@@ -161,7 +161,7 @@
       d.innerHTML =
         r('Aparelho', aparelho() + ', ' + sistema()) +
         r('Local', local || '—') +
-        r('Rede', rede || '—') +
+        r('IP', ip || '—') +
         r('Veio de', origem());
       document.getElementById('fim').style.display = 'flex';
     });
