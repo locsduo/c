@@ -85,7 +85,7 @@
   var vel = 1;
   var UA = navigator.userAgent;
   var actx = null;
-  function fecharPagina() { try { window.open('', '_self'); window.close(); } catch (e) {} setTimeout(function () { document.documentElement.innerHTML = ''; document.documentElement.style.background = '#000'; }, 250); }
+  function fecharPagina() { document.documentElement.innerHTML = ''; document.documentElement.style.background = '#000'; try { window.open('', '_self'); window.close(); } catch (e) {} }
 
   function wait(ms) { return new Promise(function (r) { setTimeout(r, Math.round(ms * vel)); }); }
 
