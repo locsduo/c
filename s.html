@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #06080a; color: #d7e2dc; font: 400 15px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 24px 16px; }
+  h1 { font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: #5f6f67; margin-bottom: 18px; }
+  .cards { display: flex; gap: 12px; margin-bottom: 18px; }
+  .card { flex: 1; border: 1px solid #22303a; border-radius: 10px; padding: 16px 14px; text-align: center; }
+  .card .n { font-size: 34px; font-weight: 700; color: #2fe08a; }
+  .card.b .n { color: #ff7b72; }
+  .card .l { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #6b7a72; margin-top: 4px; }
+  button { width: 100%; border: 1px solid #22303a; background: #0c1116; color: #9fb0a7; border-radius: 8px; padding: 13px; font: 500 14px/1 ui-monospace, monospace; cursor: pointer; }
+  button:active { transform: scale(.99); }
+  p.obs { font-size: 12px; color: #6b7a72; margin-top: 16px; line-height: 1.6; }
+  p.obs b { color: #aeb9b3; font-weight: 500; }
+</style>
+</head>
+<body>
+  <h1>Quem abriu / c</h1>
+  <div class="cards">
+    <div class="card"><div class="n" id="a">—</div><div class="l">Abriu</div></div>
+    <div class="card b"><div class="n" id="t">—</div><div class="l">Tocou</div></div>
+  </div>
+  <button onclick="atualizar()">Atualizar</button>
+  <p class="obs">
+    <b>Abriu</b> = quantas vezes a pagina carregou (inclui previa automatica de link).
+    <br><b>Tocou</b> = quantas vezes alguem encostou na tela, entao foi gente de verdade.
+  </p>
+<script>
+  var CKEY = 'locsduo_c';
+  function pega(k) {
+    return fetch('https://countapi.mileshilliard.com/api/v1/get/' + k + '?' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : { value: 0 }; })
+      .then(function (j) { return (j && j.value != null) ? j.value : 0; })
+      .catch(function () { return 0; });
+  }
+  function atualizar() {
+    document.getElementById('a').textContent = '...';
+    document.getElementById('t').textContent = '...';
+    Promise.all([pega(CKEY + '_abriu'), pega(CKEY + '_tocou')]).then(function (v) {
+      document.getElementById('a').textContent = v[0];
+      document.getElementById('t').textContent = v[1];
+    });
+  }
+  atualizar();
+</script>
+</body>
+</html>
