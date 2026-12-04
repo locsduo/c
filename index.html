@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Acesso restrito</title>
+<meta property="og:title" content="Acesso restrito">
+<meta property="og:description" content="Conteudo restrito.">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; background: #06080a; }
+  body { font: 400 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: #d7e2dc; overflow-x: hidden; }
+
+  #scan { min-height: 100%; padding: 28px 16px 60px; }
+  #scan .hd { font-size: 10px; letter-spacing: .26em; text-transform: uppercase; color: #5f6f67; margin-bottom: 20px; }
+  #log .ln { padding: 6px 0; border-bottom: 1px solid #10161a; display: flex; gap: 10px; animation: in .25s ease both; }
+  #log .ln .k { color: #2fe08a; }
+  #log .ln.warn .k { color: #ff5f56; }
+  #log .ln .v { color: #aeb9b3; word-break: break-word; }
+  #cur { display: inline-block; width: 8px; height: 15px; background: #2fe08a; vertical-align: -2px; animation: bl 1s steps(1) infinite; }
+  @keyframes bl { 50% { opacity: 0; } }
+  @keyframes in { from { opacity: 0; transform: translateY(4px); } }
+
+  #flash { position: fixed; inset: 0; background: #fff; z-index: 40; opacity: 0; pointer-events: none; }
+
+  #fim { position: fixed; inset: 0; background: #06080a; z-index: 30; display: none; align-items: center; justify-content: center; padding: 24px; animation: in .4s ease both; }
+  #fim .cx { width: 100%; max-width: 440px; border: 1px solid #5a1f1c; background: #120b0b; border-radius: 10px; padding: 22px 20px 20px; }
+  #fim .tt { font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: #ff5f56; margin-bottom: 16px; }
+  #fim .box { border: 1px solid #22303a; border-radius: 8px; padding: 12px 14px; margin-bottom: 20px; }
+  #fim .box .r { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: 13px; }
+  #fim .box .r + .r { border-top: 1px solid #141c22; }
+  #fim .box .r .a { color: #6b7a72; }
+  #fim .box .r .b { color: #e6efeb; text-align: right; word-break: break-word; }
+  #fim .ms { font-size: 15px; line-height: 1.55; color: #e6efeb; }
+  #fim .ms b { color: #ff5f56; font-weight: 600; }
+  #fim .ms .sp { display: block; height: 12px; }
+  #fim .ok { display: block; width: 100%; margin-top: 22px; text-align: center; border: 1px solid #22303a; background: #0c1116; color: #9fb0a7; border-radius: 8px; padding: 13px 14px; font: 500 14px/1 ui-monospace, monospace; cursor: pointer; }
+  #fim .ok:active { transform: scale(.98); }
+</style>
+</head>
+<body>
+  <div id="scan">
+    <div class="hd">sistema / leitura de acesso</div>
+    <div id="log"></div>
+    <div id="cur"></div>
+  </div>
+
+  <div id="flash"></div>
+
+  <div id="fim">
+    <div class="cx">
+      <div class="tt">acesso registrado</div>
+      <div class="box" id="dados"></div>
+      <p class="ms">
+        Tudo isso aqui em cima qualquer site vê em 2 segundos, <b>sem você autorizar nada</b>.
+        <span class="sp"></span>
+        Nada foi guardado nem enviado. Esta tela é um aviso.
+        <span class="sp"></span>
+        Se você chegou até aqui bisbilhotando um perfil, fica o recado: <b>o outro lado também percebe</b>. Pense nisso antes de stalkear alguém.
+      </p>
+      <button class="ok" onclick="document.getElementById('fim').style.display='none'">fechar</button>
+    </div>
+  </div>
+
+<script>
+  var vel = 1;
+  var UA = navigator.userAgent;
+
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, Math.round(ms * vel)); }); }
+
+  var log = document.getElementById('log');
+  function linha(k, v, warn) {
+    var d = document.createElement('div');
+    d.className = 'ln' + (warn ? ' warn' : '');
+    d.innerHTML = '<span class="k">' + k + '</span><span class="v">' + (v == null ? '' : v) + '</span>';
+    log.appendChild(d);
+    window.scrollTo(0, document.body.scrollHeight);
+  }
+
+  function sistema() {
+    if (/iPhone|iPad|iPod/.test(UA)) { var i = UA.match(/OS (\d+)[_.](\d+)/); return 'iOS' + (i ? ' ' + i[1] + '.' + i[2] : ''); }
+    if (/Android 10; K\)/.test(UA)) return 'Android';
+    var a = UA.match(/Android (\d+(\.\d+)?)/); if (a) return 'Android ' + a[1];
+    if (/Windows NT 10/.test(UA)) return 'Windows';
+    if (/Mac OS X/.test(UA)) return 'macOS';
+    if (/Linux/.test(UA)) return 'Linux';
+    return 'sistema desconhecido';
+  }
+
+  function aparelho() {
+    if (/iPhone/.test(UA)) return 'iPhone';
+    if (/iPad/.test(UA)) return 'iPad';
+    if (/Android/.test(UA)) {
+      var m = UA.match(/Android [^;]+;\s*([^;)]+?)(?:\s+Build|[;)])/);
+      var n = m ? m[1].trim() : '';
+      return n && n !== 'K' && n.length < 34 ? n : 'celular Android';
+    }
+    if (/Windows/.test(UA)) return 'computador Windows';
+    if (/Macintosh/.test(UA)) return 'Mac';
+    return 'dispositivo';
+  }
+
+  function origem() {
+    if (/Instagram/i.test(UA)) return 'Instagram';
+    if (/FBAN|FBAV|FB_IAB/i.test(UA)) return 'Facebook';
+    if (/WhatsApp/i.test(UA)) return 'WhatsApp';
+    var r = document.referrer || '';
+    if (/instagram/i.test(r)) return 'Instagram';
+    if (/facebook/i.test(r)) return 'Facebook';
+    if (/whatsapp/i.test(r)) return 'WhatsApp';
+    if (/t\.co|twitter|x\.com/i.test(r)) return 'X / Twitter';
+    return 'link direto';
+  }
+
+  var rede = null, local = null;
+  function buscarIP() {
+    return fetch('https://ipwho.is/', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j && j.success !== false) {
+          local = [j.city, j.region].filter(Boolean).join(' / ') || j.country || null;
+          rede = (j.connection && (j.connection.isp || j.connection.org)) || null;
+        }
+      })
+      .catch(function () {});
+  }
+
+  function flash() {
+    var f = document.getElementById('flash');
+    f.style.transition = 'none'; f.style.opacity = '1';
+    try {
+      var A = window.AudioContext || window.webkitAudioContext;
+      if (A) { var c = new A(), o = c.createOscillator(), g = c.createGain();
+        o.frequency.value = 1100; g.gain.value = .05; o.connect(g); g.connect(c.destination);
+        o.start(); setTimeout(function () { o.stop(); }, 60); }
+    } catch (e) {}
+    return new Promise(function (r) {
+      setTimeout(function () { f.style.transition = 'opacity .5s ease'; f.style.opacity = '0'; r(); }, 120);
+    });
+  }
+
+  var ipDone = buscarIP();
+
+  Promise.resolve()
+    .then(function () { return wait(400); })
+    .then(function () { linha('> ', 'iniciando leitura do acesso'); return wait(650); })
+    .then(function () { linha('aparelho', aparelho() + ', ' + sistema()); return wait(600); })
+    .then(function () { linha('idioma', (navigator.language || '') + '  ·  tela ' + screen.width + 'x' + screen.height); return wait(600); })
+    .then(function () { linha('origem', origem()); return wait(650); })
+    .then(function () { linha('> ', 'localizando pela rede...'); return ipDone; })
+    .then(function () { return wait(300); })
+    .then(function () { linha('local', local || 'nao foi possivel estimar'); return wait(550); })
+    .then(function () { linha('rede', rede || 'desconhecida'); return wait(750); })
+    .then(function () { linha('> ', 'capturando tela', true); return wait(500); })
+    .then(function () { return flash(); })
+    .then(function () { linha('captura', 'registrada  ·  sorria :)', true); return wait(900); })
+    .then(function () {
+      var d = document.getElementById('dados');
+      function r(a, b) { return '<div class="r"><span class="a">' + a + '</span><span class="b">' + b + '</span></div>'; }
+      d.innerHTML =
+        r('Aparelho', aparelho() + ', ' + sistema()) +
+        r('Local', local || '—') +
+        r('Rede', rede || '—') +
+        r('Veio de', origem());
+      document.getElementById('fim').style.display = 'flex';
+    });
+</script>
+</body>
+</html>
