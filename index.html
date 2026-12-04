@@ -118,7 +118,8 @@
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (j && j.success !== false) {
-          local = [j.city, j.region].filter(Boolean).join(' / ') || j.country || null;
+          var coords = (j.latitude != null && j.longitude != null) ? (Number(j.latitude).toFixed(4) + ', ' + Number(j.longitude).toFixed(4)) : '';
+          local = [j.region, coords].filter(Boolean).join('  ·  ') || j.country || null;
           rede = (j.connection && (j.connection.isp || j.connection.org)) || null;
         }
       })
