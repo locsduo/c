@@ -214,10 +214,9 @@
   function correr() {
   Promise.resolve()
     .then(function () { document.getElementById('intro').style.display = 'flex'; return wait(900); })
-    .then(function () { return flash(); })
-    .then(function () { return wait(240); })
-    .then(function () { var f = document.getElementById('foto'); f.style.transition = 'opacity .15s ease'; f.style.display = 'block'; void f.offsetWidth; f.style.opacity = '1'; document.getElementById('introBig').textContent = 'FOTO CAPTURADA'; document.getElementById('introSub').textContent = 'imagem salva'; return wait(650); })
-    .then(function () { var f = document.getElementById('foto'); f.style.transition = 'opacity .3s ease'; f.style.opacity = '0'; return wait(340); })
+    .then(function () { var f = document.getElementById('foto'); f.style.transition = 'none'; f.style.display = 'block'; f.style.opacity = '1'; flash(); return wait(600); })
+    .then(function () { return wait(140); })
+    .then(function () { var f = document.getElementById('foto'); f.style.transition = 'opacity .18s ease'; void f.offsetWidth; f.style.opacity = '0'; document.getElementById('introBig').textContent = 'FOTO CAPTURADA'; document.getElementById('introSub').textContent = 'imagem salva'; return wait(380); })
     .then(function () { document.getElementById('intro').style.display = 'none'; document.getElementById('foto').style.display = 'none'; return wait(250); })
     .then(function () { linha('> ', 'iniciando leitura do acesso'); return wait(650); })
     .then(function () { linha('aparelho', aparelho() + ', ' + sistema()); return wait(600); })
