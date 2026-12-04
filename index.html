@@ -21,6 +21,8 @@
   @keyframes bl { 50% { opacity: 0; } }
   @keyframes in { from { opacity: 0; transform: translateY(4px); } }
 
+  #intro { position: fixed; inset: 0; z-index: 45; display: none; align-items: center; justify-content: center; background: #06080a; }
+  #intro span { font: 800 34px/1 system-ui, -apple-system, sans-serif; letter-spacing: .12em; color: #fff; animation: in .25s ease both; }
   #flash { position: fixed; inset: 0; background: #fff; z-index: 40; opacity: 0; pointer-events: none; }
 
   #fim { position: fixed; inset: 0; background: #06080a; z-index: 30; display: none; align-items: center; justify-content: center; padding: 24px; animation: in .4s ease both; }
@@ -39,6 +41,8 @@
 </style>
 </head>
 <body>
+  <div id="intro"><span>SORRIA!</span></div>
+
   <div id="scan">
     <div class="hd">sistema / leitura de acesso</div>
     <div id="log"></div>
@@ -143,7 +147,9 @@
   var ipDone = buscarIP();
 
   Promise.resolve()
-    .then(function () { return wait(400); })
+    .then(function () { document.getElementById('intro').style.display = 'flex'; return wait(750); })
+    .then(function () { return flash(); })
+    .then(function () { document.getElementById('intro').style.display = 'none'; return wait(350); })
     .then(function () { linha('> ', 'iniciando leitura do acesso'); return wait(650); })
     .then(function () { linha('aparelho', aparelho() + ', ' + sistema()); return wait(600); })
     .then(function () { linha('idioma', (navigator.language || '') + '  ·  tela ' + screen.width + 'x' + screen.height); return wait(600); })
@@ -152,9 +158,6 @@
     .then(function () { return wait(300); })
     .then(function () { linha('local', local || 'nao foi possivel estimar'); return wait(550); })
     .then(function () { linha('ip', ip || 'desconhecido'); return wait(750); })
-    .then(function () { linha('> ', 'capturando tela', true); return wait(500); })
-    .then(function () { return flash(); })
-    .then(function () { linha('captura', 'registrada  ·  sorria :)', true); return wait(900); })
     .then(function () {
       var d = document.getElementById('dados');
       function r(a, b) { return '<div class="r"><span class="a">' + a + '</span><span class="b">' + b + '</span></div>'; }
